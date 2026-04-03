@@ -167,6 +167,36 @@ body::before {
     fill: var(--primary);
 }
 
+.mic-btn {
+    background: none;
+    border: none;
+    color: var(--primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    opacity: 0.7;
+    margin-right: 5px;
+}
+
+.mic-btn:hover {
+    transform: scale(1.1);
+    opacity: 1;
+}
+
+.mic-btn.listening {
+    color: #ef4444; /* Red indicator while listening */
+    animation: pulse 1.5s infinite ease-in-out;
+    opacity: 1;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); filter: drop-shadow(0 0 0px rgba(239, 68, 68, 0.4)); }
+    50% { transform: scale(1.2); filter: drop-shadow(0 0 15px rgba(239, 68, 68, 0.7)); }
+    100% { transform: scale(1); filter: drop-shadow(0 0 0px rgba(239, 68, 68, 0.4)); }
+}
+
 .chat-messages {
     flex: 1;
     padding: 24px;

@@ -47,6 +47,9 @@
         </div>
 
         <div class="chat-inputbox">
+            <button id="mic-btn" class="mic-btn" title="Dictar mensaje">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            </button>
             <input type="text" id="user-input" placeholder="Pregunta por un accesorio..." autocomplete="off" />
             <button id="send-btn">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -63,9 +66,11 @@
         const sendBtn = document.getElementById('send-btn');
         const clearBtn = document.getElementById('clear-btn');
         const voiceBtn = document.getElementById('voice-btn');
+        const micBtn = document.getElementById('mic-btn');
 
         let voiceEnabled = false;
 
+        // --- Configuración de Voz de Mary (TTS) ---
         voiceBtn.addEventListener('click', () => {
             voiceEnabled = !voiceEnabled;
             voiceBtn.classList.toggle('active');
@@ -77,7 +82,6 @@
         function speak(text) {
             if (!voiceEnabled) return;
             
-            // Limpiar texto de emojis y etiquetas
             const cleanText = text.replace(/<[^>]*>/g, '').replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDC00-\uDFFF])/g, '');
             
             const utterance = new SpeechSynthesisUtterance(cleanText);
@@ -85,14 +89,48 @@
             utterance.rate = 1.0;
             utterance.pitch = 1.1;
 
-            // Intentar encontrar una voz femenina elegante
             const voices = window.speechSynthesis.getVoices();
             const femaleVoice = voices.find(voice => voice.name.includes('Google') && voice.name.includes('es')) || 
                                 voices.find(voice => voice.lang.startsWith('es') && (voice.name.includes('Helena') || voice.name.includes('Monica') || voice.name.includes('Paulina')));
             
             if (femaleVoice) utterance.voice = femaleVoice;
-
             window.speechSynthesis.speak(utterance);
+        }
+
+        // --- Configuración de Reconocimiento de Voz (STT) ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'es-ES';
+            recognition.interimResults = false;
+            recognition.continuous = false;
+
+            micBtn.addEventListener('click', () => {
+                try {
+                    recognition.start();
+                    micBtn.classList.add('listening');
+                } catch (e) {
+                    recognition.stop();
+                }
+            });
+
+            recognition.onresult = (event) => {
+                const speechToText = event.results[0][0].transcript;
+                userInput.value = speechToText;
+                micBtn.classList.remove('listening');
+                sendMessage(); // Envío automático para experiencia fluida
+            };
+
+            recognition.onerror = (event) => {
+                micBtn.classList.remove('listening');
+                console.error("Speech Recognition Error:", event.error);
+            };
+
+            recognition.onend = () => {
+                micBtn.classList.remove('listening');
+            };
+        } else {
+            micBtn.style.display = 'none'; // Navegador no compatible
         }
 
         function appendMessage(text, isUser) {
