@@ -1,4 +1,4 @@
-﻿annotated-doc==0.0.4
+annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.13.0
 certifi==2026.2.25
@@ -48,3 +48,4 @@ tzdata==2025.3
 uritemplate==4.2.0
 urllib3==2.6.3
 uvicorn==0.42.0
+gunicorn==23.0.0
