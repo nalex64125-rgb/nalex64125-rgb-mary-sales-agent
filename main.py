@@ -1,6 +1,5 @@
 import os
-import json
-import google.generativeai as genai
+from groq import Groq
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -20,14 +19,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configuración de Google Gemini
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+# Configuración de Groq
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "584149262763")
 CATALOG_URL = os.getenv("CATALOG_URL", "https://script.google.com/macros/s/AKfycbxAsBPxq0XU7ZHyR770A5HfoxQFI8f5cvcek3x9RCndP8eBSx3gVLCF5hIoKHFgGaFi/exec")
-genai.configure(api_key=GEMINI_API_KEY)
-model_name = 'gemini-1.5-flash'
+client = Groq(api_key=GROQ_API_KEY)
+model_name = 'llama-3.3-70b-versatile'
 print(f"DEBUG: Iniciando Mary con el modelo: {model_name}")
-model = genai.GenerativeModel(model_name)
 
 # Base de datos SQLite
 DB_URI = "sqlite:///prueba.db"
@@ -78,12 +76,16 @@ async def chat_with_mary(request: ChatRequest):
     """
     
     try:
-        print("DEBUG: Consultando Google Gemini...")
-        # Combinamos el prompt del sistema con el mensaje del usuario
-        response = model.generate_content(f"{system_prompt}\n\nCliente: {request.message}")
-        
-        reply = response.text.strip()
-        print("DEBUG: Respuesta de Gemini recibida.")
+        print("DEBUG: Consultando Groq...")
+        chat_completion = client.chat.completions.create(
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": request.message}
+            ],
+            model=model_name,
+        )
+        reply = chat_completion.choices[0].message.content.strip()
+        print("DEBUG: Respuesta de Groq recibida.")
         return {"response": reply}
         
     except Exception as e:
