@@ -25,7 +25,7 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "584149262763")
 CATALOG_URL = os.getenv("CATALOG_URL", "https://script.google.com/macros/s/AKfycbxAsBPxq0XU7ZHyR770A5HfoxQFI8f5cvcek3x9RCndP8eBSx3gVLCF5hIoKHFgGaFi/exec")
 genai.configure(api_key=GEMINI_API_KEY)
-model_name = 'gemini-1.5-flash-latest'
+model_name = 'gemini-1.5-flash'
 print(f"DEBUG: Iniciando Mary con el modelo: {model_name}")
 model = genai.GenerativeModel(model_name)
 
