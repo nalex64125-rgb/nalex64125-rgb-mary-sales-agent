@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda Multi-Departamento</title>
+    <style>
+        /* Estilos Generales */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .cart-icon {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .cart-count {
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.8rem;
+            position: absolute;
+            top: -10px;
+            right: -10px;
+        }
+
+        /* Banner Animado (CSS Puro) */
+        .banner-container {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .banner-slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .banner-slide.active {
+            opacity: 1;
+        }
+
+        .banner-content {
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 8px;
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .banner-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Filtros de Categoría */
+        .filters {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .filter-btn {
+            background: none;
+            border: 2px solid #2c3e50;
+            color: #2c3e50;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        /* Grid de Productos */
+        .products-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            height: 200px;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #aaa;
+        }
+
+        .product-info {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .category-tag {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            color: #e74c3c;
+            font-weight: bold;
+            margin-top: auto;
+            margin-bottom: 15px;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        .add-btn:hover {
+            background-color: #219150;
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+
+        /* Colores específicos para las imágenes simuladas */
+        .bg-electronica { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .bg-ropa { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); color: #555; }
+        .bg-hogar { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); color: #555; }
+        .bg-deportes { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); color: #555; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">🛒 MegaTienda</div>
+            <div class="cart-icon" onclick="alert('Carrito de compras (Simulado)')">
+                🛒 Carrito <span class="cart-count" id="cart-count">0</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Banner Animado -->
+    <div class="banner-container">
+        <!-- Slide 1 -->
+        <div class="banner-slide active" style="background-image: url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+            <div class="banner-content">
+                <h2>Nueva Colección de Ropa</h2>
+                <p>Descubre las últimas tendencias con hasta 50% de descuento.</p>
+            </div>
+        </div>
+        <!-- Slide 2 -->
+        <div class="banner-slide" style="background-image: url('https://images.unsplash.com/photo-1498049860654-af5a52332d7f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+            <div class="banner-content">
+                <h2>Tecnología de Punta</h2>
+                <p>Los mejores gadgets y electrónicos al mejor precio.</p>
+            </div>
+        </div>
+        <!-- Slide 3 -->
+        <div class="banner-slide" style="background-image: url('https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+            <div class="banner-content">
+                <h2>Hogar y Decoración</h2>
+                <p>Transforma tu espacio con nuestros muebles exclusivos.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterProducts('todos')">Todos</button>
+        <button class="filter-btn" onclick="filterProducts('electronica')">Electrónica</button>
+        <button class="filter-btn" onclick="filterProducts('ropa')">Ropa</button>
+        <button class="filter-btn" onclick="filterProducts('hogar')">Hogar</button>
+        <button class="filter-btn" onclick="filterProducts('deportes')">Deportes</button>
+    </div>
+
+    <!-- Productos -->
+    <div class="products-container" id="products-grid">
+        <!-- Los productos se insertan aquí con JavaScript -->
+    </div>
+
+    <footer>
+        <p>&copy; 2023 MegaTienda. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        // Datos de productos
+        const products = [
+            { id: 1, name: "Smartphone X", category: "electronica", price: 699, icon: "📱", bgClass: "bg-electronica" },
+            { id: 2, name: "Laptop Pro", category: "electronica", price: 1299, icon: "💻", bgClass: "bg-electronica" },
+            { id: 3, name: "Auriculares BT", category: "electronica", price: 159, icon: "🎧", bgClass: "bg-electronica" },
+            { id: 4, name: "Camiseta Casual", category: "ropa", price: 25, icon: "👕", bgClass: "bg-ropa" },
+            { id: 5, name: "Jeans Slim", category: "ropa", price: 45, icon: "👖", bgClass: "bg-ropa" },
+            { id: 6, name: "Zapatillas Run", category: "deportes", price: 89, icon: "👟", bgClass: "bg-deportes" },
+            { id: 7, name: "Sofá Moderno", category: "hogar", price: 450, icon: "🛋️", bgClass: "bg-hogar" },
+            { id: 8, name: "Lámpara LED", category: "hogar", price: 35, icon: "💡", bgClass: "bg-hogar" },
+            { id: 9, name: "Balón Fútbol", category: "deportes", price: 30, icon: "⚽", bgClass: "bg-deportes" },
+            { id: 10, name: "Reloj Inteligente", category: "electronica", price: 199, icon: "⌚", bgClass: "bg-electronica" },
+            { id: 11, name: "Chaqueta Invierno", category: "ropa", price: 120, icon: "🧥", bgClass: "bg-ropa" },
+            { id: 12, name: "Mesa de Centro", category: "hogar", price: 85, icon: "🪑", bgClass: "bg-hogar" }
+        ];
+
+        let cartCount = 0;
+
+        // Función para renderizar productos
+        function renderProducts(filter = 'todos') {
+            const container = document.getElementById('products-grid');
+            container.innerHTML = '';
+
+            const filtered = filter === 'todos' 
+                ? products 
+                : products.filter(p => p.category === filter);
+
+            filtered.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-image ${product.bgClass}">${product.icon}</div>
+                    <div class="product-info">
+                        <span class="category-tag">${product.category}</span>
+                        <h3 class="product-title">${product.name}</h3>
+                        <div class="product-price">$${product.price}</div>
+                        <button class="add-btn" onclick="addToCart()">Añadir al Carrito</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Actualizar estado de botones de filtro
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.textContent.toLowerCase().includes(filter === 'todos' ? 'todos' : filter)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Función de filtrado
+        function filterProducts(category) {
+            renderProducts(category);
+        }
+
+        // Función añadir al carrito
+        function addToCart() {
+            cartCount++;
+            document.getElementById('cart-count').textContent = cartCount;
+            // Pequeña animación visual
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = "¡Añadido!";
+            btn.style.backgroundColor = "#2ecc71";
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.backgroundColor = "#27ae60";
+            }, 1000);
+        }
+
+        // Lógica del Banner Animado
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.banner-slide');
+
+        function nextSlide() {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+
+        // Cambiar slide cada 5 segundos
+        setInterval(nextSlide, 5000);
+
+        // Inicializar
+        renderProducts();
+    </script>
+</body>
+</html>
